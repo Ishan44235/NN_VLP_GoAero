@@ -1,0 +1,186 @@
+from matplotlib import pyplot as plt
+import pandas as pd
+import numpy as np
+
+
+norm = 500
+DiscCol = 36
+DiscRow = 8
+
+for files in range(18, 22):
+
+    History = pd.read_csv(f"LidarNN/LidarStateCmdPlots/History{files}.csv")
+    # Drop duplicate timestamps (bad init frames) and any remaining NaN rows
+    History = History.drop_duplicates(subset='time', keep='first')
+    History = History.dropna()
+    History = History.reset_index(drop=True) 
+
+
+    #File Parsing
+    t = History.iloc[:, 0]
+    State = History.iloc[:, 1:10]
+    azimuth = History.iloc[:, 10]
+    LidarFull = History.iloc[:, 11:27]
+    Cmd = History.iloc[:, 27:] 
+    phi = State.iloc[:, 6]
+    theta = State.iloc[:, 7]
+    psi = State.iloc[:, 8]
+    phi_rad   = np.deg2rad(phi.values).reshape(-1, 1)
+    theta_rad = np.deg2rad(theta.values).reshape(-1, 1)
+    psi_rad   = np.deg2rad(psi.values).reshape(-1, 1)
+
+
+    ###Lidar Disc.
+
+    #Lidar Conversion to XYZ wrt Body
+    planeRow = np.array([-15, 1, -13, 3, -11, 5, -9, 7, -7, 9, -5, 11, -3, 13, -1, 15], dtype=np.float32)
+    PlaneAngles = np.tile(planeRow, (LidarFull.shape[0], 1))
+
+    az = np.deg2rad(np.tile(azimuth.values.reshape(-1, 1) / 100.0, (1, 16)))
+    el = np.deg2rad(PlaneAngles)
+
+    #Lidar Scan unit conversions mm --> ft
+    LidarFt = LidarFull.values * 0.00382
+
+    #Mask invalid returns before any conversion
+
+    #X Cords Body
+    xb =  LidarFt * np.cos(el) * np.cos(az)
+
+    #Y Cords Body
+    yb =  LidarFt * np.cos(el) * np.sin(az)
+
+    #Z Cords Body
+    zb = LidarFt * np.sin(el)
+
+    #Full ZYX Rotation Body -> NED (accounts for roll, pitch, yaw)
+
+    #X NED
+    x = ((np.cos(psi_rad)*np.cos(theta_rad))*xb \
+    + (np.cos(psi_rad)*np.sin(theta_rad)*np.sin(phi_rad) - np.sin(psi_rad)*np.cos(phi_rad))*yb \
+    + (np.cos(psi_rad)*np.sin(theta_rad)*np.cos(phi_rad) + np.sin(psi_rad)*np.sin(phi_rad))*zb)
+
+    #Y NED
+    y = ((np.sin(psi_rad)*np.cos(theta_rad))*xb \
+    + (np.sin(psi_rad)*np.sin(theta_rad)*np.sin(phi_rad) + np.cos(psi_rad)*np.cos(phi_rad))*yb \
+    + (np.sin(psi_rad)*np.sin(theta_rad)*np.cos(phi_rad) - np.cos(psi_rad)*np.sin(phi_rad))*zb)
+
+    #Z NED
+    z = -((-np.sin(theta_rad))*xb \
+    +   (np.cos(theta_rad)*np.sin(phi_rad))*yb \
+    +   (np.cos(theta_rad)*np.cos(phi_rad))*zb)
+
+    HeliPosx = State.iloc[:, 0].values.reshape(-1, 1)
+    HeliPosy = State.iloc[:, 1].values.reshape(-1, 1)
+    HeliPosz = State.iloc[:, 2].values.reshape(-1, 1)
+
+    #Scans NED  
+    CourseX = HeliPosx + x
+    CourseY = HeliPosy + y
+    CourseZ = HeliPosz + z
+
+    CourseZ[CourseZ > 0] = 0
+
+    LidarScan = np.hstack((CourseX, CourseY, CourseZ))
+    LidarMagnitudes = np.sqrt(CourseX**2 + CourseY**2 + CourseZ**2)
+
+    cycles = 0
+    cycleIndex = []
+    az_deg = azimuth.values / 100.0
+
+    #Calc num of rotations of lidar and time index
+    for i in range(azimuth.size - 1):
+        if (azimuth[i] > azimuth[i+1]):
+            cycleIndex.append(i)
+            cycles += 1
+
+
+    #Lidar Grid Layout
+    elev_bands = [(2*k, 2*k+1) for k in range(DiscRow)]
+
+    #Azimuth bin edges 0-360 in 10 deg steps
+    az_bin_edges = np.linspace(0, 360, DiscCol + 1)
+
+    #Store row and beam index of minimum during discretization
+    minValDisc  = np.zeros((cycles, DiscRow, DiscCol))
+    minRowDisc  = np.zeros((cycles, DiscRow, DiscCol), dtype=int)
+    minBeamDisc = np.zeros((cycles, DiscRow, DiscCol), dtype=int)
+    points = 0
+    for i in range(len(cycleIndex) - 1):
+        beginning = cycleIndex[i]
+        ending    = cycleIndex[i+1]
+
+        cycle_az  = az_deg[beginning:ending]
+        cycle_mag = LidarMagnitudes[beginning:ending, :]
+
+        for j in range(DiscCol):
+            in_bin = np.where((cycle_az >= az_bin_edges[j]) & (cycle_az < az_bin_edges[j+1]))[0]
+
+            if len(in_bin) == 0:
+                continue
+
+            for k in range(DiscRow):
+                b0, b1 = elev_bands[k]
+
+                beams   = cycle_mag[in_bin, :][:, [b0, b1]]
+                min_idx = np.unravel_index(np.argmin(beams), beams.shape)
+
+                minValDisc[i, k, j]  = beams[min_idx]
+                minRowDisc[i, k, j]  = beginning + in_bin[min_idx[0]]
+                minBeamDisc[i, k, j] = [b0, b1][min_idx[1]]
+                points+=1
+
+    print(f"File {files} - DiscGrid shape: {minValDisc.shape}, Points: {points}")
+
+    #3D plot showing discretized lidar scans in NED cords (ft)
+    # fig = plt.figure()
+    # ax = fig.add_subplot(projection='3d')
+
+    # #Vectorized lookup of NED coords using stored indices
+    # valid = minValDisc != 0
+
+    # rows  = minRowDisc[valid]
+    # beams = minBeamDisc[valid]
+
+    # xs = CourseX[rows, beams]
+    # ys = CourseY[rows, beams]
+    # zs = CourseZ[rows, beams]
+
+    # ax.scatter(xs, ys, zs, c='g', s=0.5)
+    # ax.set_xlabel("X")
+    # ax.set_ylabel("Y")
+    # ax.set_zlabel("Z")
+    # ax.view_init(elev=180, azim=-45)
+    # plt.title(f"File {files}")
+    # plt.show()
+
+
+    #ReSize Lidar Grid
+    NumGrid = DiscRow*DiscCol
+    LidarDisc = np.zeros((t.shape[0], NumGrid))
+
+    for i in range(cycles-1):
+        for row in range(minValDisc.shape[1]):
+            for col in range(minValDisc.shape[2]):
+                LidarDisc[i*60:((i+1)*60), row*DiscCol+col] = minValDisc[i,row,col]
+
+
+    #Normalize State Values b/w -1 and 1
+    State = State/norm
+    Cmd = Cmd/norm
+
+    X_dataNS = np.hstack((State, LidarDisc))
+    Y_dataNS = Cmd.values
+
+    shuffle = np.random.permutation(len(X_dataNS))
+
+    x_data = X_dataNS[shuffle]
+    y_data = Y_dataNS[shuffle]
+
+    np.save(f"LidarNN/VariableStorage/x_data{files}.npy", x_data)
+    np.save(f"LidarNN/VariableStorage/y_data{files}.npy", y_data)
+    np.save(f"LidarNN/VariableStorage/t{files}.npy", t.values)
+    np.save(f"LidarNN/VariableStorage/x_data_ordered{files}.npy", X_dataNS)
+    np.save(f"LidarNN/VariableStorage/y_data_ordered{files}.npy", Y_dataNS)
+
+    print(f"File {files} done!")
