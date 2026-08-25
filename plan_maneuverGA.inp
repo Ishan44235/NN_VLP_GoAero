@@ -1,0 +1,112 @@
+verbose off
+cd trajectoryWork
+lastIndex = 8
+
+cd maneuver0
+type    = 1
+hdgMode = 1
+altMode = 0
+x[0] = 239.272
+x[1] = 27.730
+x[2] = -60.000
+psi  = 0.000
+vnom = 33.439
+anom = 3.000
+
+cd maneuver1
+type    = 0
+hdgMode = 1
+altMode = 0
+x[0] = 327.823
+x[1] = -141.794
+x[2] = -60.000
+psi  = 0.000
+vnom = 16.000
+anom = 4.000
+
+cd maneuver2
+type    = 0
+hdgMode = 1
+altMode = 0
+x[0] = 250.226
+x[1] = 24.841
+x[2] = -15.000
+psi  = 0.000
+vnom = 11.815
+anom = 4.000
+
+cd maneuver3
+type    = 1
+hdgMode = 1
+altMode = 0
+x[0] = 203.769
+x[1] = -89.704
+x[2] = -15.000
+psi  = 0.000
+vnom = 11.815
+anom = 3.200
+
+cd maneuver4
+type    = 0
+hdgMode = 1
+altMode = 0
+x[0] = 83.214
+x[1] = -6.607
+x[2] = -15.000
+psi  = 0.000
+vnom = 11.815
+anom = 4.000
+
+cd maneuver5
+type    = 1
+hdgMode = 1
+altMode = 0
+x[0] = 39.554
+x[1] = -86.140
+x[2] = -15.000
+psi  = 0.000
+vnom = 8.439
+anom = 4.000
+
+cd maneuver6
+type    = 1
+hdgMode = 1
+altMode = 0
+x[0] = -11.722
+x[1] = -98.061
+x[2] = -15.000
+psi  = 0.000
+vnom = 3.376
+anom = 4.000
+
+cd maneuver7
+type    = 28
+hdgMode = 1
+altMode = 0
+x[0] = -27.703
+x[1] = -98.992
+x[2] = -10.000
+psi  = 0.000
+vnom = 3.376
+anom = 4.000
+extra = 3.000
+
+cd maneuver8
+type    = 4
+hdgMode = 0
+altMode = 0
+x[0] = -27.666
+x[1] = -98.989
+x[2] = 0.715
+psi  = 0.000
+vnom = 3.000
+anom = 4.000
+
+cd gcsFlightPlan
+lockIn = 1
+datumLat = 32.371238708496
+datumLon = -84.805198669434
+datumAlt = 325.000
+
+gcsTrajectoryMain.upload = 1
+verbose normal

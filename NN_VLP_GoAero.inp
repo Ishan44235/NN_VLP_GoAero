@@ -1,0 +1,46 @@
+@helicycle
+@simVLP
+senVLPLaserSet.rpm= 300
+scene0.showVLPScan = 1
+navigation.mode = 1
+vehicleSet.omega = 64.4
+vehicleSet.omegap = 64.4
+
+
+
+#NN Input
+#Model State (r,v,psi) [7xt]
+#Lidar Inputs[17xt] --> Discritize TBD
+
+#NN Output [7xt]
+#CMD (r,v,psi) [7xt]
+
+
+histclear
+
+histSetDt 1000            0
+
+#State:
+histAddVec navstate.x  0 3 0
+histAddVec navstate.v  0 3 0
+histAddVar vehicleOutputs.phi 0
+histAddVar vehicleOutputs.theta 0
+histAddVar vehicleOutputs.psi 0
+
+#Lidar Measurments
+#Azimuth:
+histAddVar senVLPBlock.azimuth 0
+histAddVec senVLPBlock.distance  0 16 0
+
+#Commands
+histAddVec outerloop.pc  0 3 0
+histAddVec outerloop.vc  0 3 0
+histAddVar outerloop.psi 0
+
+#histon
+#histoff
+
+
+#cd "C:\Users\ishan\gust\rmax"
+
+#bin2mat.exe History\history11.his -o C:\Users\ishan\OneDrive\AERSP_Matlab\Research\history11.mat
