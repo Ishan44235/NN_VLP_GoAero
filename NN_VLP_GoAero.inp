@@ -1,16 +1,17 @@
 @helicycle
 @simVLP
+histoff
 
+init run
+trajUpload
 
 cd C:\Users\ishan\Documents\NN_VLP_GoAero
-
-init 
 
 senVLPLaserSet.rpm = 300
 scene0.showVLPScan = 1
 navigation.mode = 1
 vehicleSet.omega = 64.4
-vehicleSet.omegap = 64.4
+sim.tFinal = 180
 
 histclear
 histSetDt 1000 0
@@ -18,7 +19,7 @@ histSetDt 1000 0
 histAddVec navstate.x 0 3 0
 histAddVec navstate.v 0 3 0
 histAddVar vehicleOutputs.phi 0
-histAddVar vehicleOutputs.theta 0
+histAddVar vehic	leOutputs.theta 0
 histAddVar vehicleOutputs.psi 0
 
 histAddVar navout.wow 0
@@ -31,12 +32,13 @@ histAddVec outerloop.vc 0 3 0
 histAddVar outerloop.psi 0
 
 histon
-trajUpload
+vehicleSet.omega = 64.4
+#sim.waitTime = 5
+trajGo
 run
 trajGo
-stop
-histoff
+
+#@C:\Users\ishan\Documents\NN_VLP_GoAero\NN_VLP_GoAero.inp
 
 #cd "C:\Users\ishan\gust\rmax"
-#@C:\Users\ishan\Documents\NN_VLP_GoAero\NN_VLP_GoAero.inp
 #bin2mat.exe History\history11.his -o C:\Users\ishan\OneDrive\AERSP_Matlab\Research\history11.mat

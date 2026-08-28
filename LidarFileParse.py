@@ -7,9 +7,9 @@ norm = 500
 DiscCol = 36
 DiscRow = 8
 
-for files in range(18, 22):
+for files in range(1, 22):
 
-    History = pd.read_csv(f"LidarNN/LidarStateCmdPlots/History{files}.csv")
+    History = pd.read_csv(f"LidarStateCmdPlots/History{files}.csv")
     # Drop duplicate timestamps (bad init frames) and any remaining NaN rows
     History = History.drop_duplicates(subset='time', keep='first')
     History = History.dropna()
@@ -171,16 +171,19 @@ for files in range(18, 22):
 
     X_dataNS = np.hstack((State, LidarDisc))
     Y_dataNS = Cmd.values
-
+    X_dataTimeNS = np.hstack((t.values.reshape(-1, 1), X_dataNS))
     shuffle = np.random.permutation(len(X_dataNS))
 
     x_data = X_dataNS[shuffle]
+    x_dataTime = X_dataTimeNS[shuffle]
     y_data = Y_dataNS[shuffle]
 
-    np.save(f"LidarNN/VariableStorage/x_data{files}.npy", x_data)
-    np.save(f"LidarNN/VariableStorage/y_data{files}.npy", y_data)
-    np.save(f"LidarNN/VariableStorage/t{files}.npy", t.values)
-    np.save(f"LidarNN/VariableStorage/x_data_ordered{files}.npy", X_dataNS)
-    np.save(f"LidarNN/VariableStorage/y_data_ordered{files}.npy", Y_dataNS)
+    np.save(f"VariableStorage/x_data{files}.npy", x_data)
+    np.save(f"VariableStorage/x_dataTime{files}.npy", x_dataTime)
+    np.save(f"VariableStorage/y_data{files}.npy", y_data)
+    np.save(f"VariableStorage/t{files}.npy", t.values)
+    np.save(f"VariableStorage/x_data_ordered{files}.npy", X_dataNS)
+    np.save(f"VariableStorage/x_data_ordered_time{files}.npy", X_dataTimeNS)
+    np.save(f"VariableStorage/y_data_ordered{files}.npy", Y_dataNS)
 
     print(f"File {files} done!")

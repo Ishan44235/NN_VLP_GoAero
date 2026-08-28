@@ -5,8 +5,8 @@ import torch.nn as nn
 import matplotlib.pyplot as plt
 
 
-save_path = "LidarNN/TrainedModels/LargeTanh.pth"
-fileNum = 21
+save_path = "TrainedModels/TimeSmallTanh.pth"
+fileNum = 19
 norm = 500
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -34,27 +34,24 @@ class ControlNet(nn.Module):
         # )
 
         self.net = nn.Sequential(
-           nn.LayerNorm(in_dim, eps=1e-6),
-            nn.Linear(in_dim, 300),
-            nn.Tanh(),
-            nn.Linear(300, 150),
-            nn.Tanh(),
-            nn.Linear(150, 50),
-            nn.Tanh(),
-            nn.Linear(50, 35),
-            nn.Tanh(),
-            nn.Linear(35, out_dim),
-            nn.Tanh()
-        )
+                    nn.LayerNorm(in_dim, eps=1e-6),
+                    nn.Linear(in_dim, 100),
+                    nn.Tanh(),
+                    nn.Linear(100, 35),
+                    nn.Tanh(),
+                    nn.Linear(35, out_dim),
+                    nn.Tanh()
+                )
 
     def forward(self, x):
         return self.net(x)
 
-History = pd.read_csv(f"LidarNN/LidarStateCmdPlots/History{fileNum}.csv")
+History = pd.read_csv(f"LidarStateCmdPlots/History{fileNum}.csv")
 
-x_data = np.load(f"LidarNN/VariableStorage/x_data_ordered{fileNum}.npy")
-y_data = np.load(f"LidarNN/VariableStorage/y_data_ordered{fileNum}.npy")
-t = np.load(f"LidarNN/VariableStorage/t{fileNum}.npy")
+
+x_data = np.load(f"VariableStorage/x_data_ordered_time{fileNum}.npy")
+y_data = np.load(f"VariableStorage/y_data_ordered{fileNum}.npy")
+t = np.load(f"VariableStorage/t{fileNum}.npy")
 
 print(x_data.shape)
 print(y_data.shape)

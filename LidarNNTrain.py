@@ -7,7 +7,7 @@ import torch
 import torch.nn as nn
 from torch.utils.data import TensorDataset, DataLoader, random_split
 
-save_path = "LidarNN/TrainedModels/LargeTanh.pth"
+save_path = "TrainedModels/TimeSmallTanh.pth"
 fileNum = 0
 
 max_epochs = 100
@@ -34,8 +34,8 @@ y = []
 print("Forming Data")
 
 for files in range(1, numOfFiles):
-    x.append(np.load(f"LidarNN/VariableStorage/x_data{files}.npy"))
-    y.append(np.load(f"LidarNN/VariableStorage/y_data{files}.npy"))
+    x.append(np.load(f"VariableStorage/x_dataTime{files}.npy"))
+    y.append(np.load(f"VariableStorage/y_data{files}.npy"))
 
 x_dataNS = np.vstack((x))
 y_dataNS = np.vstack((y))
@@ -96,13 +96,9 @@ class ControlNet(nn.Module):
         # )
         self.net = nn.Sequential(
             nn.LayerNorm(in_dim, eps=1e-6),
-            nn.Linear(in_dim, 300),
+            nn.Linear(in_dim, 100),
             nn.Tanh(),
-            nn.Linear(300, 150),
-            nn.Tanh(),
-            nn.Linear(150, 50),
-            nn.Tanh(),
-            nn.Linear(50, 35),
+            nn.Linear(100, 35),
             nn.Tanh(),
             nn.Linear(35, out_dim),
             nn.Tanh()
