@@ -19,7 +19,7 @@ histSetDt 1000 0
 histAddVec navstate.x 0 3 0
 histAddVec navstate.v 0 3 0
 histAddVar vehicleOutputs.phi 0
-histAddVar vehic	leOutputs.theta 0
+histAddVar vehicleOutputs.theta 0
 histAddVar vehicleOutputs.psi 0
 
 histAddVar navout.wow 0

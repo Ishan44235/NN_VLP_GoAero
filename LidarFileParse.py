@@ -53,13 +53,11 @@ for files in range(1, 22):
     #Z Cords Body
     zb = LidarFt * np.sin(el)
 
-    #Full ZYX Rotation Body -> NED (accounts for roll, pitch, yaw)
-
     #X NED
     x = ((np.cos(psi_rad)*np.cos(theta_rad))*xb \
     + (np.cos(psi_rad)*np.sin(theta_rad)*np.sin(phi_rad) - np.sin(psi_rad)*np.cos(phi_rad))*yb \
     + (np.cos(psi_rad)*np.sin(theta_rad)*np.cos(phi_rad) + np.sin(psi_rad)*np.sin(phi_rad))*zb)
-
+ 
     #Y NED
     y = ((np.sin(psi_rad)*np.cos(theta_rad))*xb \
     + (np.sin(psi_rad)*np.sin(theta_rad)*np.sin(phi_rad) + np.cos(psi_rad)*np.cos(phi_rad))*yb \

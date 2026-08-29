@@ -75,6 +75,19 @@ input_dim  = x_data.shape[1]
 output_dim = y_data.shape[1]
 
 
+maxPos = max(x_data[:,0])
+maxVel = max(x_data[:,3])
+maxPsi = max(x_data[:,6])
+
+for i in range(2):
+    tempVelMax = max(x_data[:,i+2]) 
+    tempPosMax = max(x_data[:,i]) 
+    if  tempVelMax >= maxVel:
+        maxVel = tempVelMax
+    if  tempPosMax >= maxVel:
+        maxVel =  tempPosMax
+    
+
 class ControlNet(nn.Module):
 
     def __init__(self, in_dim, out_dim):
@@ -116,7 +129,6 @@ optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
 
 def rmse(pred, target):
     return torch.sqrt(torch.mean((pred - target) ** 2))
-
 
 best_val_rmse = float("inf")
 
@@ -180,6 +192,13 @@ for epoch in range(max_epochs):
             "output_dim": output_dim
         }, save_path)
         print(f"  --> Saved best model (Val RMSE: {best_val_rmse:.6f})")
+
+
+
+def physLoss():
+    loss = 0
+    
+    return loss
 
 print("Saved model to:", save_path)
 
