@@ -3,9 +3,25 @@ import pandas as pd
 import numpy as np
 
 
-norm = 500
+# Per-group normalization. A single norm=500 made the velocity commands
+# (~50 ft/s -> 0.1) and heading (~180 deg -> 0.36) tiny next to the position
+# commands (~hundreds of ft -> 0.5+), so the MSE was dominated by position and
+# the net had little incentive to fit vc or psi at all. Scaling each group to
+# O(1) balances them. Set all entries to 500.0 to reproduce the old behaviour.
+PosNorm, VelNorm, PsiNorm = 500.0, 100.0, 180.0
+
+
+# State  = [x_0 x_1 x_2 | v_0 v_1 v_2 | phi theta psi]
+StateNorm = np.array([PosNorm]*3 + [VelNorm]*3 + [PsiNorm]*3)
+# Cmd    = [pc_0 pc_1 pc_2 | vc_0 vc_1 vc_2 | psi]
+CmdNorm   = np.array([PosNorm]*3 + [VelNorm]*3 + [PsiNorm])
+
 DiscCol = 36
 DiscRow = 8
+
+# Valid-return gate. Beams that report 0 (no return) or beyond sensor range are
+# not obstacles and must not be allowed to win the per-bin minimum.
+MaxRangeFt = 400.0
 
 for files in range(1, 22):
 
@@ -17,17 +33,29 @@ for files in range(1, 22):
 
 
     #File Parsing
+    #Column layout of the History CSV:
+    #  0        time
+    #  1:10     navstate.x_0..2, navstate.v_0..2, vehicleOutputs.phi/theta/psi
+    #  10       senVLPBlock.azimuth
+    #  11:27    senVLPBlock.distance_0..15
+    #  27:34    outerloop.pc_0..2, outerloop.vc_0..2, outerloop.psi   <-- 7 cmds
     t = History.iloc[:, 0]
     State = History.iloc[:, 1:10]
     azimuth = History.iloc[:, 10]
     LidarFull = History.iloc[:, 11:27]
-    Cmd = History.iloc[:, 27:] 
+    Cmd = History.iloc[:, 27:]
+    assert State.shape[1] == 9,  f"expected 9 state cols, got {State.shape[1]}"
+    assert LidarFull.shape[1] == 16, f"expected 16 beams, got {LidarFull.shape[1]}"
+    assert Cmd.shape[1] == 7,    f"expected 7 command cols, got {Cmd.shape[1]}"
+
+
     phi = State.iloc[:, 6]
     theta = State.iloc[:, 7]
     psi = State.iloc[:, 8]
     phi_rad   = np.deg2rad(phi.values).reshape(-1, 1)
     theta_rad = np.deg2rad(theta.values).reshape(-1, 1)
     psi_rad   = np.deg2rad(psi.values).reshape(-1, 1)
+
 
 
     ###Lidar Disc.
@@ -43,6 +71,10 @@ for files in range(1, 22):
     LidarFt = LidarFull.values * 0.00382
 
     #Mask invalid returns before any conversion
+    #LidarRange is range FROM THE AIRCRAFT along each beam. This is what the
+    #network needs. Invalid beams become inf so argmin can never select them.
+    ValidBeam = (LidarFt > 1e-3) & (LidarFt < MaxRangeFt)
+    LidarRange = np.where(ValidBeam, LidarFt, np.inf)
 
     #X Cords Body
     xb =  LidarFt * np.cos(el) * np.cos(az)
@@ -79,8 +111,12 @@ for files in range(1, 22):
 
     CourseZ[CourseZ > 0] = 0
 
+    #CourseX/Y/Z are absolute NED positions of each hit, used only for plotting.
+    #They are NOT a range: sqrt(CourseX^2+CourseY^2+CourseZ^2) is the distance
+    #from the NED world origin to the hit point, which is what the old
+    #LidarMagnitudes computed. The obstacle range is LidarRange, above.
     LidarScan = np.hstack((CourseX, CourseY, CourseZ))
-    LidarMagnitudes = np.sqrt(CourseX**2 + CourseY**2 + CourseZ**2)
+    LidarMagnitudes = LidarRange
 
     cycles = 0
     cycleIndex = []
@@ -94,7 +130,12 @@ for files in range(1, 22):
 
 
     #Lidar Grid Layout
-    elev_bands = [(2*k, 2*k+1) for k in range(DiscRow)]
+    #planeRow lists beams in VLP-16 FIRING order, which interleaves elevation
+    #(-15, +1, -13, +3, ...). Pairing raw indices (2k, 2k+1) put -15 deg with
+    #+1 deg in row 0, so every row spanned 16 deg and all 8 rows overlapped.
+    #Sort by elevation angle first so each row is an actual elevation band.
+    beam_order = np.argsort(planeRow)
+    elev_bands = [(beam_order[2*k], beam_order[2*k+1]) for k in range(DiscRow)]
 
     #Azimuth bin edges 0-360 in 10 deg steps
     az_bin_edges = np.linspace(0, 360, DiscCol + 1)
@@ -121,6 +162,8 @@ for files in range(1, 22):
                 b0, b1 = elev_bands[k]
 
                 beams   = cycle_mag[in_bin, :][:, [b0, b1]]
+                if not np.isfinite(beams).any():
+                    continue          # no valid return in this cell, leave as 0
                 min_idx = np.unravel_index(np.argmin(beams), beams.shape)
 
                 minValDisc[i, k, j]  = beams[min_idx]
@@ -157,18 +200,21 @@ for files in range(1, 22):
     NumGrid = DiscRow*DiscCol
     LidarDisc = np.zeros((t.shape[0], NumGrid))
 
-    for i in range(cycles-1):
-        for row in range(minValDisc.shape[1]):
-            for col in range(minValDisc.shape[2]):
-                LidarDisc[i*60:((i+1)*60), row*DiscCol+col] = minValDisc[i,row,col]
+    #Hold each revolution's grid across the timesteps that revolution actually
+    #spans. The old i*60:(i+1)*60 assumed exactly 60 samples per rotation, so
+    #the grid drifted out of sync with the state after the first few cycles.
+    for i in range(len(cycleIndex) - 1):
+        start = cycleIndex[i]
+        stop  = cycleIndex[i+1]
+        LidarDisc[start:stop, :] = minValDisc[i].reshape(-1)
 
 
-    #Normalize State Values b/w -1 and 1
-    State = State/norm
-    Cmd = Cmd/norm
+    #Normalize State and Cmd per group, roughly to [-1, 1]
+    StateN = State.values / StateNorm
+    CmdN   = Cmd.values / CmdNorm
 
-    X_dataNS = np.hstack((State, LidarDisc))
-    Y_dataNS = Cmd.values
+    X_dataNS = np.hstack((StateN, LidarDisc))
+    Y_dataNS = CmdN
     X_dataTimeNS = np.hstack((t.values.reshape(-1, 1), X_dataNS))
     shuffle = np.random.permutation(len(X_dataNS))
 
@@ -185,3 +231,9 @@ for files in range(1, 22):
     np.save(f"VariableStorage/y_data_ordered{files}.npy", Y_dataNS)
 
     print(f"File {files} done!")
+
+
+#Save the norms so LidarNNTrain.py and LidarNNComparison.py cannot drift out of
+#sync with whatever scaling was used here.
+np.savez("VariableStorage/norms.npz", state_norm=StateNorm, cmd_norm=CmdNorm)
+print("Saved norms.npz")
