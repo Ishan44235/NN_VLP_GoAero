@@ -23,7 +23,7 @@ DiscRow = 8
 # not obstacles and must not be allowed to win the per-bin minimum.
 MaxRangeFt = 400.0
 
-for files in range(1, 22):
+for files in range(25, 26):
 
     History = pd.read_csv(f"LidarStateCmdPlots/History{files}.csv")
     # Drop duplicate timestamps (bad init frames) and any remaining NaN rows
@@ -174,26 +174,34 @@ for files in range(1, 22):
     print(f"File {files} - DiscGrid shape: {minValDisc.shape}, Points: {points}")
 
     #3D plot showing discretized lidar scans in NED cords (ft)
-    # fig = plt.figure()
-    # ax = fig.add_subplot(projection='3d')
+    fig = plt.figure()
+    ax = fig.add_subplot(projection='3d')
 
-    # #Vectorized lookup of NED coords using stored indices
-    # valid = minValDisc != 0
+    #Vectorized lookup of NED coords using stored indices
+    #Exclude: 0 (no return), very large values (beyond sensor range), and ground hits
+    MaxRangeFt = 30.0
+    valid = (minValDisc > 1) & (minValDisc < MaxRangeFt)
 
-    # rows  = minRowDisc[valid]
-    # beams = minBeamDisc[valid]
+    rows  = minRowDisc[valid]
+    beams = minBeamDisc[valid]
 
-    # xs = CourseX[rows, beams]
-    # ys = CourseY[rows, beams]
-    # zs = CourseZ[rows, beams]
+    xs = CourseX[rows, beams]
+    ys = CourseY[rows, beams]
+    zs = CourseZ[rows, beams]
 
-    # ax.scatter(xs, ys, zs, c='g', s=0.5)
-    # ax.set_xlabel("X")
-    # ax.set_ylabel("Y")
-    # ax.set_zlabel("Z")
-    # ax.view_init(elev=180, azim=-45)
-    # plt.title(f"File {files}")
-    # plt.show()
+    #Filter to show only points above ground (zs < 0 in NED, where down is positive)
+    above_ground = zs.flatten() < 0
+    xs = xs[above_ground]
+    ys = ys[above_ground]
+    zs = zs[above_ground]
+
+    ax.scatter(xs[::4], ys[::4], zs[::4], c='g', s=0.5)
+    ax.set_xlabel("X")
+    ax.set_ylabel("Y")
+    ax.set_zlabel("Z")
+    ax.view_init(elev=180, azim=-45)
+    plt.title(f"File {files}")
+    plt.show()
 
 
     #ReSize Lidar Grid

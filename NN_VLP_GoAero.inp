@@ -2,19 +2,27 @@
 @simVLP
 histoff
 
-init run
-trajUpload
+#init run
+#trajUpload
 
-cd C:\Users\ishan\Documents\NN_VLP_GoAero
+#cd C:\Users\ishan\Documents\NN_VLP_GoAero
 
 senVLPLaserSet.rpm = 300
 scene0.showVLPScan = 1
 navigation.mode = 1
 vehicleSet.omega = 64.4
-sim.tFinal = 180
+#sim.tFinal = 180
 
 histclear
 histSetDt 1000 0
+histSetDt 1000 1
+histSetDt 1000 2
+histSetDt 1000 3
+histSetDt 1000 4
+histSetDt 1000 5
+histSetDt 1000 6
+histSetDt 1000 7
+histSetDt 1000 8
 
 histAddVec navstate.x 0 3 0
 histAddVec navstate.v 0 3 0
@@ -26,19 +34,30 @@ histAddVar navout.wow 0
 
 histAddVar senVLPBlock.azimuth 0
 histAddVec senVLPBlock.distance 0 16 0
+histAddVec senVLPLaserOut.discGrid[0] 0 35 1
+histAddVec senVLPLaserOut.discGrid[1] 0 35 2
+histAddVec senVLPLaserOut.discGrid[2] 0 35 3
+histAddVec senVLPLaserOut.discGrid[3] 0 35 4
+histAddVec senVLPLaserOut.discGrid[4] 0 35 5
+histAddVec senVLPLaserOut.discGrid[5] 0 35 6
+histAddVec senVLPLaserOut.discGrid[6] 0 35 7
+histAddVec senVLPLaserOut.discGrid[7] 0 35 8
 
 histAddVec outerloop.pc 0 3 0
 histAddVec outerloop.vc 0 3 0
 histAddVar outerloop.psi 0
 
+
+
 histon
 vehicleSet.omega = 64.4
 #sim.waitTime = 5
-trajGo
-run
-trajGo
+#trajGo
+#run
+#trajGo
 
 #@C:\Users\ishan\Documents\NN_VLP_GoAero\NN_VLP_GoAero.inp
+#@C:\Users\ishan\gust\rmax\NN_VLP_GoAero.inp
 
 #cd "C:\Users\ishan\gust\rmax"
 #bin2mat.exe History\history11.his -o C:\Users\ishan\OneDrive\AERSP_Matlab\Research\history11.mat
