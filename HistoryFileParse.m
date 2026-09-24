@@ -10,12 +10,11 @@
 % Type 3 records are followed by nVar float64 values for that stream, in the
 % order the variables were declared at the top of the file.
 
-filenum    = 25;
+filenum    = 31;
 HIS_FILE   = ['history' num2str(filenum) '.his'];
 OUT_DIR    = 'C:\Users\ishan\Documents\NN_VLP_GoAero\LidarStateCmdPlots\';
 OUTPUT_CSV = [OUT_DIR 'History' num2str(filenum) '.csv'];
 OUTPUT_MAT = [OUT_DIR 'History' num2str(filenum) '.mat'];
-GRID_CSV   = [OUT_DIR 'History' num2str(filenum) '_discGrid.csv'];
 
 REC_DECL = 1;  REC_DATA = 3;  REC_END = 7;
 HDR      = 24;
@@ -137,7 +136,7 @@ colNames = strrep(colNames, '.', '_');
 colNames = ['time', colNames];
 
 % -------------------------------------------------------------------------
-% discGrid as an nT x nRows x nCols array
+% discGrid as an nT x nRows x nCols array (saved to the .mat)
 % -------------------------------------------------------------------------
 tok  = regexp(allNames, '^senVLPLaserOut\.discGrid\[(\d+)\]\[(\d+)\]$', 'tokens', 'once');
 isG  = ~cellfun(@isempty, tok);
@@ -158,12 +157,13 @@ end
 % -------------------------------------------------------------------------
 if ~exist(OUT_DIR, 'dir'), mkdir(OUT_DIR); end
 
-% Main CSV: exact column layout LidarFileParse.py slices by position
+% Single CSV: fixed layout LidarFileParse.py slices by position, then discGrid
 %   0      time
 %   1:10   navstate x0-2, v0-2, vehicleOutputs phi/theta/psi
 %   10     senVLPBlock_azimuth
 %   11:27  senVLPBlock_distance0..15
 %   27:34  outerloop pc0-2, vc0-2, psi
+%   34:    senVLPLaserOut_discGrid<row>_<col>, row-major
 PY_COLS = [{'navstate_x0','navstate_x1','navstate_x2', ...
             'navstate_v0','navstate_v1','navstate_v2', ...
             'vehicleOutputs_phi','vehicleOutputs_theta','vehicleOutputs_psi', ...
@@ -175,17 +175,21 @@ PY_COLS = [{'navstate_x0','navstate_x1','navstate_x2', ...
 if ~all(found)
     error('Signals missing from %s: %s', HIS_FILE, strjoin(PY_COLS(~found), ', '));
 end
-T = array2table(all_data(:, [1 ci]), 'VariableNames', ['time', PY_COLS]);
-writetable(T, OUTPUT_CSV);
-fprintf('Saved %d rows x %d cols to %s\n', nT, width(T), OUTPUT_CSV);
 
-% discGrid kept out of the main CSV so the Python column slices don't shift
+% discGrid columns, sorted row-major so column order is deterministic
 gi = find(strncmp(colNames, 'senVLPLaserOut_discGrid', 23));
 if ~isempty(gi)
-    TG = array2table(all_data(:, [1 gi]), 'VariableNames', colNames([1 gi]));
-    writetable(TG, GRID_CSV);
-    fprintf('Saved %d rows x %d cols to %s\n', nT, width(TG), GRID_CSV);
+    rcG = regexp(colNames(gi), 'discGrid(\d+)_(\d+)$', 'tokens', 'once');
+    rcG = cellfun(@str2double, rcG, 'UniformOutput', false);
+    [~, ord] = sortrows(vertcat(rcG{:}));
+    gi = gi(ord);
 end
+
+outIdx = [1 ci gi];
+T = array2table(all_data(:, outIdx), 'VariableNames', colNames(outIdx));
+writetable(T, OUTPUT_CSV);
+fprintf('Saved %d rows x %d cols to %s (%d discGrid cols)\n', ...
+        nT, width(T), OUTPUT_CSV, numel(gi));
 
 time = all_data(:, 1);
 save(OUTPUT_MAT, 'time', 'T', 'discGrid', 'events');

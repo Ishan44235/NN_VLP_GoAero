@@ -34,14 +34,14 @@ histAddVar navout.wow 0
 
 histAddVar senVLPBlock.azimuth 0
 histAddVec senVLPBlock.distance 0 16 0
-histAddVec senVLPLaserOut.discGrid[0] 0 35 1
-histAddVec senVLPLaserOut.discGrid[1] 0 35 2
-histAddVec senVLPLaserOut.discGrid[2] 0 35 3
-histAddVec senVLPLaserOut.discGrid[3] 0 35 4
-histAddVec senVLPLaserOut.discGrid[4] 0 35 5
-histAddVec senVLPLaserOut.discGrid[5] 0 35 6
-histAddVec senVLPLaserOut.discGrid[6] 0 35 7
-histAddVec senVLPLaserOut.discGrid[7] 0 35 8
+histAddVec senVLPLaserOut.discGrid[0] 0 36 1
+histAddVec senVLPLaserOut.discGrid[1] 0 36 2
+histAddVec senVLPLaserOut.discGrid[2] 0 36 3
+histAddVec senVLPLaserOut.discGrid[3] 0 36 4
+histAddVec senVLPLaserOut.discGrid[4] 0 36 5
+histAddVec senVLPLaserOut.discGrid[5] 0 36 6
+histAddVec senVLPLaserOut.discGrid[6] 0 36 7
+histAddVec senVLPLaserOut.discGrid[7] 0 36 8
 
 histAddVec outerloop.pc 0 3 0
 histAddVec outerloop.vc 0 3 0

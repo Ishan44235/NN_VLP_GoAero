@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 
 
 save_path = "TrainedModels/PysSmallTanh.pth"
-fileNum = 20         # 20 and 21 are held out of training, so this is honest
+fileNum = 31         # 20 and 21 are held out of training, so this is honest
 
 # ---- must match LidarNNTrain.py --------------------------------------------
 POS_IDX = [0, 1, 2]
