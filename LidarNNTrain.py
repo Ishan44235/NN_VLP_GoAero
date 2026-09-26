@@ -8,7 +8,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import TensorDataset, DataLoader, random_split
 
-save_path = "TrainedModels/PysSmallTanh.pth"
+save_path = "TrainedModels/C++Test.pth"
 fileNum = 0
 
 max_epochs = 100
@@ -89,16 +89,20 @@ if torch.cuda.is_available():
 # Files 20 and 21 are held out entirely so LidarNNComparison.py evaluates on
 # data the model has never seen. Previously file 19 was both trained on and
 # plotted, so those comparison plots were not a generalization result.
-numOfFiles = 20
+numOfFiles = 32
 
 x = []
 y = []
 
 print("Forming Data")
 
-for files in range(1, numOfFiles):
+for files in range(31, numOfFiles):
     x.append(np.load(f"VariableStorage/x_data{files}.npy"))
     y.append(np.load(f"VariableStorage/y_data{files}.npy"))
+
+# files = 31
+# x.append(np.load(f"VariableStorage/x_data{files}.npy"))
+# y.append(np.load(f"VariableStorage/y_data{files}.npy"))
 
 x_dataNS = np.vstack((x)).astype(np.float32)
 y_dataNS = np.vstack((y)).astype(np.float32)

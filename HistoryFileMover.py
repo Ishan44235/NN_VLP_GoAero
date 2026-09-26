@@ -6,7 +6,7 @@ import re
 base_dir = r"C:\Users\ishan\gust\rmax\history"
 
 # Output directory (same as base)
-output_dir = base_dir
+output_dir = r"C:\Users\ishan\Documents\NN_VLP_GoAero"
 
 # Find the next available history number
 def get_next_number():
@@ -18,7 +18,7 @@ def get_next_number():
     return max(existing, default=0) + 1
 
 counter = get_next_number()
-
+counter = 33
 # Collect subfolders first (so we can delete after)
 subfolders = [
     os.path.join(base_dir, d)

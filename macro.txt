@@ -1,0 +1,123 @@
+1 | 2052 | 1389 | 1863 | Left Click Down
+2 | 2035 | 1392 | 10 | Mouse Movement
+3 | 1865 | 1391 | 25 | Mouse Movement
+4 | 1835 | 1389 | 10 | Mouse Movement
+5 | 1738 | 1378 | 29 | Mouse Movement
+6 | 1703 | 1373 | 10 | Mouse Movement
+7 | 1679 | 1370 | 10 | Mouse Movement
+8 | 1661 | 1370 | 10 | Mouse Movement
+9 | 1648 | 1369 | 10 | Mouse Movement
+10 | 1644 | 1369 | 12 | Mouse Movement
+11 | 1633 | 1369 | 10 | Mouse Movement
+12 | 1624 | 1369 | 10 | Mouse Movement
+13 | 1598 | 1369 | 10 | Mouse Movement
+14 | 1569 | 1369 | 22 | Mouse Movement
+15 | 1545 | 1370 | 10 | Mouse Movement
+16 | 1530 | 1372 | 16 | Mouse Movement
+17 | 1519 | 1373 | 12 | Mouse Movement
+18 | 1510 | 1373 | 10 | Mouse Movement
+19 | 1498 | 1375 | 22 | Mouse Movement
+20 | 1487 | 1376 | 10 | Mouse Movement
+21 | 1470 | 1379 | 10 | Mouse Movement
+22 | 1459 | 1380 | 14 | Mouse Movement
+23 | 1450 | 1380 | 10 | Mouse Movement
+24 | 1445 | 1381 | 10 | Mouse Movement
+25 | 1440 | 1382 | 10 | Mouse Movement
+26 | 1430 | 1382 | 10 | Mouse Movement
+27 | 1422 | 1382 | 17 | Mouse Movement
+28 | 1413 | 1382 | 10 | Mouse Movement
+29 | 1409 | 1383 | 15 | Mouse Movement
+30 | 1397 | 1384 | 16 | Mouse Movement
+31 | 1386 | 1385 | 29 | Mouse Movement
+32 | 1384 | 1386 | 10 | Mouse Movement
+33 | 1381 | 1387 | 10 | Mouse Movement
+34 | 1377 | 1390 | 29 | Mouse Movement
+35 | 1370 | 1391 | 10 | Mouse Movement
+36 | 1363 | 1393 | 30 | Mouse Movement
+37 | 1355 | 1393 | 27 | Mouse Movement
+38 | 1353 | 1393 | 10 | Mouse Movement
+39 | 1340 | 1392 | 38 | Mouse Movement
+40 | 1339 | 1392 | 10 | Mouse Movement
+41 | 1336 | 1391 | 10 | Mouse Movement
+42 | 1333 | 1391 | 10 | Mouse Movement
+43 | 1332 | 1390 | 17 | Mouse Movement
+44 | 1329 | 1389 | 22 | Mouse Movement
+45 | 1327 | 1388 | 10 | Mouse Movement
+46 | 1323 | 1387 | 22 | Mouse Movement
+47 | 1320 | 1387 | 10 | Mouse Movement
+48 | 1318 | 1387 | 39 | Mouse Movement
+49 | 1318 | 1387 | 435 | Left Click Release
+50 | 1318 | 1387 | 455 | Keypress Ctrl+ | c
+51 | 1318 | 1387 | 189 | Keypress Ctrl+ | c
+52 | 1318 | 1387 | 163 | Keypress Ctrl+ | c
+53 | 1318 | 1387 | 182 | Keypress Ctrl+ | c
+54 | 768 | 102 | 2801 | Left Click Down
+55 | 768 | 102 | 115 | Left Click Release
+56 | 781 | 187 | 923 | Left Click Down
+57 | 781 | 187 | 107 | Left Click Release
+58 | 481 | 145 | 9659 | Left Click Down
+59 | 481 | 145 | 92 | Left Click Release
+60 | 481 | 145 | 663 | Keypress Ctrl+ | v
+61 | 481 | 145 | 525 | Keypress enter
+62 | 505 | 147 | 8153 | Left Click Down
+63 | 505 | 147 | 126 | Left Click Release
+64 | 505 | 147 | 1221 | Keypress t
+65 | 505 | 147 | 96 | Keypress r
+66 | 505 | 147 | 214 | Keypress a
+67 | 505 | 147 | 167 | Keypress j
+68 | 505 | 147 | 593 | Keypress Shift+ | U
+69 | 505 | 147 | 246 | Keypress p
+70 | 505 | 147 | 218 | Keypress l
+71 | 505 | 147 | 171 | Keypress o
+72 | 505 | 147 | 98 | Keypress a
+73 | 505 | 147 | 108 | Keypress d
+74 | 505 | 147 | 200 | Keypress enter
+75 | 505 | 147 | 1307 | Keypress t
+76 | 505 | 147 | 51 | Keypress r
+77 | 505 | 147 | 236 | Keypress a
+78 | 505 | 147 | 143 | Keypress j
+79 | 505 | 147 | 285 | Keypress Shift+ | G
+80 | 505 | 147 | 1020 | Keypress o
+81 | 505 | 147 | 619 | Keypress enter
+82 | 1789 | 187 | 1618 | Left Click Down
+83 | 1789 | 187 | 98 | Left Click Release
+84 | 1412 | 1416 | 2676 | Left Click Down
+85 | 1383 | 1416 | 10 | Mouse Movement
+86 | 1351 | 1416 | 29 | Mouse Movement
+87 | 1338 | 1416 | 22 | Mouse Movement
+88 | 1334 | 1416 | 15 | Mouse Movement
+89 | 1329 | 1416 | 84 | Mouse Movement
+90 | 1327 | 1416 | 21 | Mouse Movement
+91 | 1325 | 1416 | 28 | Mouse Movement
+92 | 1322 | 1416 | 28 | Mouse Movement
+93 | 1318 | 1416 | 42 | Mouse Movement
+94 | 1316 | 1416 | 21 | Mouse Movement
+95 | 1315 | 1416 | 10 | Mouse Movement
+96 | 1314 | 1416 | 29 | Mouse Movement
+97 | 1313 | 1416 | 35 | Mouse Movement
+98 | 1314 | 1416 | 169 | Mouse Movement
+99 | 1315 | 1416 | 56 | Mouse Movement
+100 | 1318 | 1416 | 63 | Mouse Movement
+101 | 1319 | 1416 | 388 | Left Click Release
+102 | 1319 | 1416 | 171 | Keypress Ctrl+ | c
+103 | 1319 | 1416 | 234 | Keypress Ctrl+ | c
+104 | 818 | 895 | 217 | Keypress Ctrl+ | c
+105 | 435 | 154 | 1047 | Left Click Down
+106 | 435 | 154 | 145 | Left Click Release
+107 | 448 | 150 | 958 | Keypress Ctrl+ | v
+108 | 435 | 142 | 1163 | Left Click Down
+109 | 435 | 142 | 77 | Left Click Release
+110 | 435 | 153 | 159509 | Left Click Down
+111 | 435 | 153 | 165 | Left Click Release
+112 | 435 | 153 | 2988 | Keypress enter
+113 | 435 | 153 | 848 | Keypress q
+114 | 435 | 153 | 122 | Keypress u
+115 | 435 | 153 | 64 | Keypress i
+116 | 435 | 153 | 145 | Keypress t
+117 | 435 | 153 | 429 | Keypress enter
+118 | 817 | 381 | 4726 | Left Click Down
+119 | 817 | 381 | 115 | Left Click Release
+120 | 817 | 381 | 318 | Keypress Alt+ | tab
+121 | 490 | 1056 | 1626 | Keypress Alt+ | Left Click Down
+122 | 490 | 1056 | 71 | Keypress Alt+ | Left Click Release
+123 | 274 | 487 | 1664 | Left Click Down

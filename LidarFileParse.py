@@ -23,7 +23,7 @@ DiscRow = 8
 # not obstacles and must not be allowed to win the per-bin minimum.
 MaxRangeFt = 400.0
 
-for files in range(31, 32):
+for files in range(33, 57):
 
     History = pd.read_csv(f"LidarStateCmdPlots/History{files}.csv")
     # Drop duplicate timestamps (bad init frames) and any remaining NaN rows

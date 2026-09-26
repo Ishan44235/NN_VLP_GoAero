@@ -9,8 +9,9 @@
 % Type 1 / 6 records are followed by a 1-byte length and a name string.
 % Type 3 records are followed by nVar float64 values for that stream, in the
 % order the variables were declared at the top of the file.
+addpath(genpath('C:\Users\ishan\Documents\NN_VLP_GoAero'));
 
-filenum    = 31;
+for filenum = 32:57
 HIS_FILE   = ['history' num2str(filenum) '.his'];
 OUT_DIR    = 'C:\Users\ishan\Documents\NN_VLP_GoAero\LidarStateCmdPlots\';
 OUTPUT_CSV = [OUT_DIR 'History' num2str(filenum) '.csv'];
@@ -192,5 +193,6 @@ fprintf('Saved %d rows x %d cols to %s (%d discGrid cols)\n', ...
         nT, width(T), OUTPUT_CSV, numel(gi));
 
 time = all_data(:, 1);
-save(OUTPUT_MAT, 'time', 'T', 'discGrid', 'events');
-fprintf('Saved time, T, discGrid, events to %s\n', OUTPUT_MAT);
+%save(OUTPUT_MAT, 'time', 'T', 'discGrid', 'events');
+%fprintf('Saved time, T, discGrid, events to %s\n', OUTPUT_MAT);
+end

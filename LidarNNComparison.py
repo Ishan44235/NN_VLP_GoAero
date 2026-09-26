@@ -6,8 +6,8 @@ import torch.nn.functional as F
 import matplotlib.pyplot as plt
 
 
-save_path = "TrainedModels/PysSmallTanh.pth"
-fileNum = 31         # 20 and 21 are held out of training, so this is honest
+save_path = "TrainedModels/C++Test.pth"
+fileNum = 32         # 20 and 21 are held out of training, so this is honest
 
 # ---- must match LidarNNTrain.py --------------------------------------------
 POS_IDX = [0, 1, 2]
